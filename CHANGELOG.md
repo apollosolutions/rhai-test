@@ -1,3 +1,9 @@
+## 0.4.0 (2026-11-30)
+
+### ❗️Breaking ❗
+
+- update rhai to ~1.25.1 for Apollo Router v2.18.0+ (TSH-27618) (#17)
+
 ## 0.3.1 (2026-05-29)
 
 ### 🚀 Features
