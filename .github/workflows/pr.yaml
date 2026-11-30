@@ -7,16 +7,37 @@ on:
     branches:
       - main
 
+defaults:
+  run:
+    # necessary for windows
+    shell: bash
+
 jobs:
   build:
-    runs-on: macos-latest
+    # Same operating systems the release workflow builds for, so a platform-specific
+    # failure shows up here and not after the release commit is pushed.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
 
     steps:
         - uses: actions/checkout@v4.1.7
+
+        # See release.yml: the apollo-router git dependency has file names longer
+        # than Windows' default 260-character MAX_PATH limit.
+        - name: Enable long paths on Windows
+          if: matrix.os == 'windows-latest'
+          run: |
+              powershell -Command "Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' -Name 'LongPathsEnabled' -Value 1"
+              git config --system core.longpaths true
+              echo "CARGO_NET_GIT_FETCH_WITH_CLI=true" >> $GITHUB_ENV
+
         - uses: actions-rust-lang/setup-rust-toolchain@v1
         - uses: arduino/setup-protoc@v3
           with:
             repo-token: ${{ secrets.GITHUB_TOKEN }}
         - name: Running examples
           run: |
-              cargo run
+              cargo run --locked

@@ -22,7 +22,7 @@ jobs:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Running examples
         run: |
-          cargo run
+          cargo run --locked
 
   prepare-release:
     needs: test
@@ -119,7 +119,7 @@ jobs:
             MACOS_KEYCHAIN_PASSWORD:platform-mgmt-secrets-3xnc4/apollosolutions-rhai-test-MACOS_KEYCHAIN_PASSWORD
 
       - name: Build
-        run: cargo build --release --target ${{ matrix.target }}
+        run: cargo build --release --locked --target ${{ matrix.target }}
 
       - name: Sign Apple Binary
         if: ${{ matrix.os == 'macos-latest' }}
@@ -232,10 +232,12 @@ jobs:
           cd artifacts
           ls
           cd ..
-      - name: Install the latest Knope
+      # Must match the version in prepare-release: Cargo.lock in knope.toml's
+      # versioned_files needs Knope 0.18.0 or newer.
+      - name: Install Knope
         uses: knope-dev/action@v2.1.0
         with:
-          version: 0.11.0
+          version: 0.18.0
       - run: knope release --verbose
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
